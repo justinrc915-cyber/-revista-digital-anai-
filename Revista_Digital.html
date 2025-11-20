@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revista Literaria: José de la Cuadra</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Merriweather', serif;
+            background-color: #fdfbf7;
+            color: #2d3748;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+        }
+        .drop-cap::first-letter {
+            font-size: 3.5rem;
+            float: left;
+            margin-right: 0.5rem;
+            line-height: 1;
+            font-weight: 900;
+            color: #c05621;
+        }
+        .magazine-cover {
+            /* Placeholder visual para la portada, si decides cambiarla también usa la misma lógica */
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1470165473805-fb947d77945a?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+        .sepia-filter {
+            filter: sepia(0.3) contrast(1.1);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        /* Chat Widget Styles */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        .chat-button {
+            background: #c05621;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.3s, background 0.3s;
+            font-size: 24px;
+        }
+        .chat-button:hover {
+            transform: scale(1.1);
+            background: #9c421a;
+        }
+        .chat-window {
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            margin-bottom: 16px;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+        .chat-header {
+            background: #2d3748;
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #f7fafc;
+            font-family: 'Merriweather', serif;
+            font-size: 0.9rem;
+        }
+        .chat-input-area {
+            padding: 12px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 8px;
+        }
+        .message {
+            margin-bottom: 12px;
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            line-height: 1.4;
+        }
+        .message.user {
+            background: #ebf8ff;
+            color: #2c5282;
+            align-self: flex-end;
+            margin-left: auto;
+            border-bottom-right-radius: 2px;
+        }
+        .message.bot {
+            background: #edf2f7;
+            color: #2d3748;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+        .typing-indicator {
+            display: inline-block;
+            padding: 8px 12px;
+            background: #edf2f7;
+            border-radius: 12px;
+            color: #718096;
+            font-size: 0.8rem;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        /* Markdown styles in chat */
+        .prose p { margin-bottom: 0.5em; }
+        .prose strong { color: #c05621; }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 text-white py-4 sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <div class="text-2xl font-bold tracking-widest border-2 border-white px-2">LECTORES ANAI</div>
+            <div class="hidden md:flex space-x-6 text-sm uppercase tracking-wide">
+                <a href="#autor" class="hover:text-orange-400 transition">El Autor</a>
+                <a href="#cuentos" class="hover:text-orange-400 transition">Los Relatos</a>
+                <a href="#analisis" class="hover:text-orange-400 transition">Análisis</a>
+                <a href="#critica" class="hover:text-orange-400 transition">Crítica Social</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Cover -->
+    <header class="magazine-cover h-screen flex items-center justify-center text-center px-4">
+        <div class="max-w-4xl text-white">
+            <p class="text-lg mb-2 tracking-[0.3em] uppercase text-orange-300">Edición Especial</p>
+            <h1 class="text-6xl md:text-8xl font-black mb-6 leading-tight">LA TIGRA<br><span class="text-4xl md:text-6xl font-thin italic">& Otros Relatos</span></h1>
+            <div class="w-24 h-1 bg-orange-500 mx-auto mb-8"></div>
+            <p class="text-xl md:text-2xl font-light italic mb-8">"Un viaje a la entraña del montuvio ecuatoriano a través de la pluma de José de la Cuadra."</p>
+            <a href="#intro" class="inline-block bg-orange-700 hover:bg-orange-600 text-white py-3 px-8 rounded-full uppercase tracking-wider text-sm font-bold transition duration-300">Leer Edición</a>
+        </div>
+    </header>
+
+    <!-- Introducción -->
+    <section id="intro" class="py-20 container mx-auto px-6">
+        <div class="flex flex-col md:flex-row gap-12 items-center">
+            <div class="md:w-1/2">
+                <h2 class="text-5xl font-bold text-gray-800 mb-6">Editorial: La Fuerza del Trópico</h2>
+                <p class="text-lg leading-relaxed mb-4 drop-cap text-justify">
+                    Adentrarse en la obra de José de la Cuadra es caminar descalzo por el lodo caliente del litoral ecuatoriano. Es sentir el zumbido de los mosquitos y el peso de un machete en la mano. En esta edición especial, diseccionamos "La Tigra y otros relatos", una colección que no solo narra historias, sino que grita realidades.
+                </p>
+                <p class="text-lg leading-relaxed text-justify text-gray-600">
+                    Desde la violencia de los machetes hasta la superstición que gobierna vidas, este archivo es un testimonio del realismo social que definió una época. Bienvenidos a un mundo donde la naturaleza y el ser humano libran una batalla constante.
+                </p>
+            </div>
+            <div class="md:w-1/2 relative">
+                <!-- Placeholder para imagen -->
+                <div class="rounded-lg shadow-2xl w-full h-96 bg-gray-300 flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/paisajeRural.jpg">
+                    
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- El Autor y Contexto -->
+    <section id="autor" class="bg-orange-50 py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">El Arquitecto del Realismo Mágico</h2>
+                <div class="w-16 h-1 bg-gray-800 mx-auto"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-16">
+                <!-- Autor -->
+                <div class="bg-white p-10 shadow-lg rounded-sm border-t-4 border-orange-800">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center"><i class="fas fa-feather-alt text-orange-800 mr-3"></i> José de la Cuadra</h3>
+                    <p class="text-sm text-gray-500 mb-4 uppercase tracking-wide">Guayaquil (1903 - 1941)</p>
+                    <p class="mb-4 text-justify">
+                        Fue la figura central del <strong>Grupo de Guayaquil</strong>. Abogado, profesor y escritor, De la Cuadra no miró al montuvio desde lejos; se sumergió en su psique. Es considerado el mejor cuentista ecuatoriano y un precursor innegable del "Realismo Mágico" latinoamericano, mucho antes de que el término se popularizara.
+                    </p>
+                    <p class="text-justify">
+                        Su estilo combina la crudeza del realismo social (denuncia, pobreza) con la mitología y superstición intrínseca del campo (lo mágico). Murió joven, a los 37 años, pero dejó un legado imborrable.
+                    </p>
+                </div>
+
+                <!-- Contexto -->
+                <div class="bg-white p-10 shadow-lg rounded-sm border-t-4 border-gray-800">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center"><i class="fas fa-globe-americas text-gray-800 mr-3"></i> Contexto Histórico</h3>
+                    <p class="mb-4 text-justify">
+                        Los relatos se sitúan en el Ecuador de los <strong>años 30</strong>. Una época marcada por el sistema feudal de las haciendas, donde la ley del "patrón" estaba por encima de la del Estado.
+                    </p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li><strong>El Montuvio:</strong> No como folclore, sino como fuerza social oprimida.</li>
+                        <li><strong>La Naturaleza:</strong> Un entorno hostil que determina el carácter violento de los personajes.</li>
+                        <li><strong>Ausencia del Estado:</strong> La justicia es privada o corrupta.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Los Cuentos -->
+    <section id="cuentos" class="py-20 container mx-auto px-6">
+        <h2 class="text-4xl font-bold text-center mb-16">Antología de Relatos</h2>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            <!-- Cuento 1: El fin de la Teresita -->
+            <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/teresita.jpg">
+                    
+                    <div class="absolute bottom-0 left-0 bg-orange-900 text-white px-4 py-1 text-sm font-bold">REPISAS</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">El fin de la Teresita</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        Un viejo marino prefiere ver hundir su amada balandra por cañonazos de honor antes que verla convertida en leña vieja.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            La muerte de la balandra simboliza la dignidad y el honor frente a la obsolescencia. El viejo marino proyecta su propia vida en la nave, prefiriendo un final heroico a la decadencia.
+                        </p>
+                    </div>
+                    <hr class="border-gray-200 my-4">
+                    <h4 class="font-bold text-xs uppercase text-gray-500 mb-2">Personajes</h4>
+                    <ul class="text-sm space-y-1">
+                        <li><span class="font-bold text-orange-700">El viejo marino:</span> Dueño de la balandra.</li>
+                        <li><span class="font-bold text-gray-700">El Comandante:</span> Oficial compasivo.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- Cuento 2: Chumbote -->
+            <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/chumbote3.jpg">
+                    
+                    <div class="absolute bottom-0 left-0 bg-red-900 text-white px-4 py-1 text-sm font-bold">REPISAS</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">Chumbote</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        La trágica vida de un niño sirviente abusado física y psicológicamente, quien encuentra una oscura venganza en la indiferencia.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            Chumbote encarna la deshumanización absoluta. Su falta de reacción ante la desgracia de su patrona no es maldad, sino el vacío emocional producto de una violencia sistémica.
+                        </p>
+                    </div>
+                    <hr class="border-gray-200 my-4">
+                    <h4 class="font-bold text-xs uppercase text-gray-500 mb-2">Personajes</h4>
+                    <ul class="text-sm space-y-1">
+                        <li><span class="font-bold text-orange-700">Chumbote:</span> Niño sirviente alienado.</li>
+                        <li><span class="font-bold text-gray-700">Don Federico:</span> El patrón cruel.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- Cuento 3: Ayoras Falsos -->
+            <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/ayoras.jpg">
+                    
+                    <div class="absolute bottom-0 left-0 bg-green-900 text-white px-4 py-1 text-sm font-bold">REPISAS</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">Ayoras Falsos</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        La desgarradora historia de Balbuca, un indio engañado con monedas falsas, resultando en la esclavitud de su hijo.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            Una crítica mordaz a la corrupción institucional. La alianza entre el teniente político, el abogado y el estafador evidencia la indefensión total del indígena frente a la "ley".
+                        </p>
+                    </div>
+                    <hr class="border-gray-200 my-4">
+                    <h4 class="font-bold text-xs uppercase text-gray-500 mb-2">Personajes</h4>
+                    <ul class="text-sm space-y-1">
+                        <li><span class="font-bold text-orange-700">Balbuca:</span> Indígena explotado.</li>
+                        <li><span class="font-bold text-gray-700">Orejuela:</span> Estafador.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- Cuento 4: El desertor -->
+            <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/desertor2.png">
+                    <div class="absolute bottom-0 left-0 bg-gray-700 text-white px-4 py-1 text-sm font-bold">REPISAS</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">El desertor</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        Narra la huida desesperada de un hombre de las fuerzas militares, explorando la crueldad del sistema de conscripción y la búsqueda de libertad en una naturaleza implacable.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            Expone el conflicto entre el individuo y el Estado opresor. La naturaleza se convierte en el único refugio posible, aunque brutal, frente a la deshumanización de la vida militar forzosa.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Cuento 5: El sacristán -->
+            <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/sacristan.png">
+                    <div class="absolute bottom-0 left-0 bg-purple-900 text-white px-4 py-1 text-sm font-bold">REPISAS</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">El sacristán</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        Un relato que profundiza en la vida de un personaje eclesiástico menor, exponiendo las hipocresías y las pequeñas corrupciones dentro de la estructura religiosa del pueblo.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            De la Cuadra desmitifica la figura clerical. La iglesia no se muestra como entidad espiritual, sino como una estructura de poder local sujeta a las mismas pasiones y vicios que el resto del pueblo.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Cuento 6: Olor de cacao -->
+            <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/cacao2.jpg">
+                    <div class="absolute bottom-0 left-0 bg-yellow-800 text-white px-4 py-1 text-sm font-bold">HORNO</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">Olor de cacao</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        Un campesino en la ciudad critica un mal chocolate. Una mesera, paisana suya, paga su cuenta en secreto al saber de la tragedia de su hijo.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            El gesto de la mesera es pura identidad montuvia. Frente a la alienación de la ciudad, el "olor de cacao" evoca una solidaridad de origen que trasciende el dinero y la clase social.
+                        </p>
+                    </div>
+                    <hr class="border-gray-200 my-4">
+                    <h4 class="font-bold text-xs uppercase text-gray-500 mb-2">Personajes</h4>
+                    <ul class="text-sm space-y-1">
+                        <li><span class="font-bold text-orange-700">El campesino:</span> Padre angustiado.</li>
+                        <li><span class="font-bold text-gray-700">La mesera:</span> Joven solidaria de "las huertas".</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- Cuento 7: Honorarios -->
+            <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/honorarios.png">
+
+                    <div class="absolute bottom-0 left-0 bg-blue-900 text-white px-4 py-1 text-sm font-bold">HORNO</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">Honorarios</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        La historia de un pago en especie (una vaca) que revela las dinámicas de poder y abuso entre los profesionales letrados y el campesinado analfabeto.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            Ilustra la brecha insalvable entre la justicia letrada y la realidad rural. El profesional usa su saber para despojar al campesino, perpetuando un ciclo de pobreza y dependencia.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Cuento 8: Banda de pueblo -->
+            <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/banda.png">
+                    <div class="absolute bottom-0 left-0 bg-indigo-800 text-white px-4 py-1 text-sm font-bold">HORNO</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">Banda de pueblo</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        Las peripecias de una banda de músicos ambulantes que recorren el litoral. Una obra coral que retrata el alma festiva y trágica del pueblo a través de sus integrantes.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            La música actúa como tejido conectivo social. A pesar de las miserias individuales, la banda representa la resistencia cultural colectiva y la capacidad de sublimar el dolor a través del arte.
+                        </p>
+                    </div>
+                    <hr class="border-gray-200 my-4">
+                    <h4 class="font-bold text-xs uppercase text-gray-500 mb-2">Personajes</h4>
+                    <ul class="text-sm space-y-1">
+                        <li><span class="font-bold text-orange-700">Cornelio:</span> El joven del bombo.</li>
+                        <li><span class="font-bold text-gray-700">La Banda:</span> Protagonista colectivo.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- Cuento 9: Guásinton -->
+            <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/guásinton.png">
+                    <div class="absolute bottom-0 left-0 bg-green-700 text-white px-4 py-1 text-sm font-bold">GUÁSINTON</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">Guásinton</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        Historia de un lagarto montuvio personificado. Respetado y temido, Guásinton es casi humano en sus pasiones y su venganza contra la modernidad que invade su río.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            El lagarto humanizado desafía la visión antropocéntrica. Su lucha contra el vapor simboliza la resistencia de la naturaleza primigenia frente a una modernidad invasora e incomprensible.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+             <!-- Cuento 10: El huésped -->
+             <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/huesped.png">
+                    <div class="absolute bottom-0 left-0 bg-gray-900 text-white px-4 py-1 text-sm font-bold">RELATO</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">El huésped</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        Un cuento de atmósfera opresiva donde un esposo indiferente trae a casa una extraña criatura que aterroriza a la familia, forzando a las mujeres a tomar medidas drásticas.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            El "huésped" es una metáfora de la opresión doméstica. La reacción violenta final sugiere que, ante la indiferencia del patriarca, la defensa del hogar recae en la fuerza femenina oculta.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Cuento 11: La solterona -->
+            <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/solterona.png">
+                    <div class="absolute bottom-0 left-0 bg-pink-900 text-white px-4 py-1 text-sm font-bold">RELATO</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">La solterona</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        Retrato psicológico de la frustración y el estigma social en la mujer rural soltera, un tema recurrente que De la Cuadra explora con crudeza y empatía oculta.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            Explora la crueldad del estigma social. La "solterona" no es vista como un individuo, sino como una falla del sistema patriarcal, marginada y despojada de valía humana propia.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+             <!-- Cuento 12: La caracola -->
+             <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/caracola.png">
+                    <div class="absolute bottom-0 left-0 bg-teal-800 text-white px-4 py-1 text-sm font-bold">ROMANCE</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">La caracola</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        Samuel Morales toca su caracola para comunicarse con Perpetua, un amor imposible de clase alta. Cuando ella parte, el sonido del instrumento se torna en un lamento eterno.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            El sonido se transforma de llamado amoroso en lamento fúnebre. De la Cuadra usa el paisaje sonoro para externalizar el duelo, fusionando el entorno natural con la pérdida emocional.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+             <!-- Cuento 13: El santo nuevo -->
+             <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/santo.png">
+                    <div class="absolute bottom-0 left-0 bg-red-700 text-white px-4 py-1 text-sm font-bold">SÁTIRA</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">El santo nuevo</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic line-clamp-3">
+                        La curiosa historia de un montuvio que coloca una imagen de Lenin en su altar de santos, esperando milagros de justicia social. Una mezcla irónica de fe religiosa y política.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            Una sátira brillante sobre el sincretismo. La imagen de Lenin en el altar revela cómo el pueblo busca en la política moderna la misma salvación milagrosa que antes pedía a los santos.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Cuento 14: La Tigra -->
+            <article class="bg-white shadow-xl rounded-lg overflow-hidden card-hover transition duration-300 md:col-span-2 lg:col-span-1 border-4 border-orange-200 flex flex-col">
+                <div class="h-48 bg-gray-300 relative flex items-center justify-center text-gray-500 font-bold">
+                    <img src="Image/tigra.png">
+                    <div class="absolute bottom-0 left-0 bg-orange-600 text-white px-4 py-1 text-sm font-bold">OBRA MAESTRA</div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">La Tigra</h3>
+                    <p class="text-sm text-gray-600 mb-4 italic">
+                        La historia de las hermanas Miranda, lideradas por Francisca "La Tigra", una mujer indomable que ejerce el poder a balazos y sexo.
+                    </p>
+                    <div class="mt-auto bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                        <h5 class="font-bold text-orange-800 text-xs uppercase mb-1"><i class="fas fa-info-circle mr-1"></i> Análisis Literario</h5>
+                        <p class="text-sm text-gray-700 leading-snug">
+                            Francisca subvierte el patriarcado apropiándose de sus herramientas: violencia y control sexual. Demuestra que en la selva, el poder no tiene género, sino que pertenece a quien ejerce la fuerza.
+                        </p>
+                    </div>
+                    <hr class="border-gray-200 my-4">
+                    <h4 class="font-bold text-xs uppercase text-gray-500 mb-2">Personajes</h4>
+                    <ul class="text-sm space-y-1">
+                        <li><span class="font-bold text-orange-700">La Tigra:</span> Matriarca violenta.</li>
+                        <li><span class="font-bold text-gray-700">Sara:</span> Hermana menor reprimida.</li>
+                    </ul>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- Temas y Crítica -->
+    <section id="critica" class="bg-gray-900 text-white py-20">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col lg:flex-row gap-16">
+                
+                <!-- Temas -->
+                <div class="lg:w-1/2">
+                    <h2 class="text-4xl font-bold mb-8 text-orange-400">Temas Principales</h2>
+                    <div class="space-y-8">
+                        <div class="flex">
+                            <div class="flex-shrink-0 mr-4">
+                                <div class="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center text-2xl">🌿</div>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">Naturaleza vs. Ser Humano</h3>
+                                <p class="text-gray-400 text-sm text-justify">El entorno no es un paisaje, es un enemigo y un moldeador de caracteres. La selva embrutece, aísla y justifica la violencia.</p>
+                            </div>
+                        </div>
+                        <div class="flex">
+                            <div class="flex-shrink-0 mr-4">
+                                <div class="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center text-2xl">🔥</div>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">Violencia y Machismo</h3>
+                                <p class="text-gray-400 text-sm text-justify">La violencia es el lenguaje cotidiano. En "La Tigra", se invierten los roles: la mujer adopta el machismo y la violencia para sobrevivir y dominar.</p>
+                            </div>
+                        </div>
+                        <div class="flex">
+                            <div class="flex-shrink-0 mr-4">
+                                <div class="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center text-2xl">🔮</div>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">Superstición y Mito</h3>
+                                <p class="text-gray-400 text-sm text-justify">Las creencias (el curandero Masa Blanca, el pacto con el diablo) tienen más peso que la lógica o la ley, gobernando el destino de los personajes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crítica Social -->
+                <div class="lg:w-1/2 bg-gray-800 p-10 rounded-lg border border-gray-700">
+                    <h2 class="text-4xl font-bold mb-6 text-white">La Crítica Social</h2>
+                    <p class="mb-6 text-lg leading-relaxed text-gray-300 text-justify">
+                        José de la Cuadra utiliza su pluma como un bisturí para exponer las infecciones de la sociedad ecuatoriana de los años 30.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-red-500 mt-1 mr-3"></i>
+                            <span class="text-gray-300 text-sm text-justify"><strong>Abuso de Poder:</strong> Denuncia cómo los tenientes políticos, curas y dueños de haciendas manipulan la ley y la fe para explotar al indígena y al montuvio.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-red-500 mt-1 mr-3"></i>
+                            <span class="text-gray-300 text-sm text-justify"><strong>La Estructura Feudal:</strong> La hacienda es un estado dentro del estado. En <em>La Tigra</em>, la policía no tiene autoridad real frente a las dueñas de la tierra.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-red-500 mt-1 mr-3"></i>
+                            <span class="text-gray-300 text-sm text-justify"><strong>Deshumanización:</strong> La pobreza extrema lleva a la pérdida de dignidad, como se ve en la indiferencia ante la muerte infantil.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conclusión -->
+    <section class="py-20 container mx-auto px-6 text-center">
+        <div class="max-w-3xl mx-auto">
+            <i class="fas fa-quote-left text-4xl text-orange-300 mb-6"></i>
+            <h2 class="text-3xl font-bold mb-6 italic">Conclusión</h2>
+            <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                "La Tigra y otros relatos" no es solo una colección de cuentos; es un documento antropológico y una denuncia política. José de la Cuadra nos muestra que en el litoral ecuatoriano, la realidad supera a la fantasía. Sus personajes, llenos de defectos, pasiones y tragedias, son el reflejo de un Ecuador profundo que, a pesar de la violencia y la injusticia, late con una fuerza vital incontenible.
+            </p>
+            <div class="w-24 h-1 bg-orange-500 mx-auto"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-500 py-8 border-t border-gray-800">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-sm">Revista Digital generada por estudiantes de la ANAI basada en el texto original de José de la Cuadra.</p>
+            <p class="text-sm">Autores: Sanchez Chichcanda - Rodríguez Correa - Ramos Mendoza
+            </p>
+            <p class="text-xs mt-2">© 2025 Lectores ANAI.</p>
+        </div>
+    </footer>
+
+    <!-- Gemini Chat Widget Structure -->
+    <div class="chat-widget">
+        <div id="chatWindow" class="chat-window">
+            <div class="chat-header">
+                <div class="flex items-center">
+                    <i class="fas fa-robot mr-2 text-orange-300"></i>
+                    <span class="font-bold text-sm">Asistente Literario</span>
+                </div>
+                <button onclick="toggleChat()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="chatMessages" class="chat-messages">
+                <div class="message bot">
+                    ¡Hola! Soy tu experto en José de la Cuadra. Pregúntame sobre el realismo social, la cultura montuvia o cualquier detalle de "La Tigra".
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="userInput" placeholder="Pregunta algo sobre los cuentos..." 
+                       class="w-full border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-orange-500"
+                       onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()" class="bg-orange-600 text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-orange-700 transition">
+                    <i class="fas fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="chat-button" onclick="toggleChat()">
+            <i class="fas fa-comment-dots"></i>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = ""; // System will inject key
+        const chatWindow = document.getElementById('chatWindow');
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+
+        function toggleChat() {
+            if (chatWindow.style.display === 'flex') {
+                chatWindow.style.display = 'none';
+            } else {
+                chatWindow.style.display = 'flex';
+                // Focus input on open
+                setTimeout(() => userInput.focus(), 100);
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function addMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            
+            if (sender === 'bot') {
+                // Use marked for basic formatting in bot responses
+                div.innerHTML = marked.parse(text);
+                div.classList.add('prose', 'prose-sm'); // Tailwind typography for markdown
+            } else {
+                div.textContent = text;
+            }
+            
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const div = document.createElement('div');
+            div.id = 'typingIndicator';
+            div.className = 'typing-indicator';
+            div.innerHTML = '<i class="fas fa-pen-nib fa-spin mr-2"></i> Escribiendo...';
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user');
+            userInput.value = '';
+            
+            await callGemini(text);
+        }
+
+        async function callGemini(promptText) {
+            addTypingIndicator();
+
+            const systemPrompt = `Eres un experto literario especializado en la obra de José de la Cuadra y el realismo social ecuatoriano de los años 30.
+            Tu objetivo es educar sobre la cultura montuvia, el dialecto, la denuncia social y los simbolismos en "La Tigra y otros relatos".
+            Responde siempre en español. Sé conciso pero profundo. Usa formato Markdown (negritas para énfasis).
+            Si te preguntan por un final alternativo, usa tu creatividad imitando el estilo crudo del autor.`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{ text: promptText }]
+                        }],
+                        systemInstruction: {
+                            parts: [{ text: systemPrompt }]
+                        }
+                    })
+                });
+
+                const data = await response.json();
+                removeTypingIndicator();
+
+                if (data.candidates && data.candidates[0].content) {
+                    const aiText = data.candidates[0].content.parts[0].text;
+                    addMessage(aiText, 'bot');
+                } else {
+                    addMessage("Lo siento, hubo un error al conectar con el mundo literario. Intenta de nuevo.", 'bot');
+                    console.error('Error API:', data);
+                }
+            } catch (error) {
+                removeTypingIndicator();
+                addMessage("Error de conexión. Por favor verifica tu red.", 'bot');
+                console.error('Fetch error:', error);
+            }
+        }
+    </script>
+</body>
+</html>
